@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Responsive Image Compression Tool - Compress and optimize images dynamically with adjustable compression levels." />
+<title>Responsive Image Compression Tool</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0; padding: 0;
+    display: flex; flex-direction: column;
+    align-items: center;
+    background: #f1f1f1;
+    min-height: 100vh;
+  }
+  header {
+    background: #004080;
+    color: white;
+    width: 100%;
+    padding: 1em;
+    text-align: center;
+  }
+  main {
+    flex: 1;
+    width: 90%;
+    max-width: 600px;
+    background: white;
+    margin: 1em 0;
+    padding: 1em;
+    box-shadow: 0 0 10px #aaa;
+    border-radius: 8px;
+  }
+  label, select, input[type=file], button {
+    width: 100%;
+    margin: 10px 0;
+    font-size: 1rem;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 1em 0;
+  }
+  .ad-container {
+    margin: 15px 0;
+    text-align: center;
+  }
+  footer {
+    width: 100%;
+    background: #004080;
+    color: white;
+    text-align: center;
+    padding: 0.5em;
+  }
+  @media (max-width: 480px) {
+    main {
+      width: 95%;
+      padding: 0.5em;
+    }
+    label, select, input[type=file], button {
+      font-size: 0.9rem;
+    }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Responsive Image Compression Tool</h1>
+  </header>
+  <main>
+    <section aria-label="Image upload and compression controls">
+      <label for="imageInput">Select an image to compress:</label>
+      <input type="file" id="imageInput" accept="image/*" />
+      
+      <label for="compressionLevel">Choose compression quality (1=lowest, 100=highest):</label>
+      <input type="range" id="compressionLevel" min="1" max="100" value="70" />
+      
+      <button id="compressBtn">Compress Image</button>
+    </section>
+
+    <section aria-label="Compressed image result">
+      <h2>Compressed Image Preview</h2>
+      <canvas id="canvas" style="display:none;"></canvas>
+      <img id="resultImage" alt="Preview of compressed image" />
+      <a id="downloadLink" href="#" download="compressed-image.jpg" style="display:none;">Download Compressed Image</a>
+    </section>
+
+    <section class="ad-container" aria-label="Advertisement 1">
+      <!-- Google AdSense Ad Unit 1 -->
+      <ins class="adsbygoogle"
+        style="display:block"
+        data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+        data-ad-slot="1234567890"
+        data-ad-format="auto"
+        data-full-width-responsive="true"></ins>
+    </section>
+
+    <section class="ad-container" aria-label="Advertisement 2">
+      <!-- Google AdSense Ad Unit 2 -->
+      <ins class="adsbygoogle"
+        style="display:block"
+        data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+        data-ad-slot="0987654321"
+        data-ad-format="auto"
+        data-full-width-responsive="true"></ins>
+    </section>
+  </main>
+  <footer>
+    <p>© 2025 Responsive Image Compression Tool. All rights reserved.</p>
+  </footer>
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+  <script>
+    // Replace with actual AdSense Publisher Client ID and Slot IDs
+    const adClientID = 'ca-pub-XXXXXXXXXXXXXXXX';
+    const adSlot1 = '1234567890';
+    const adSlot2 = '0987654321';
+
+    // Initialize Adsense Ads
+    (adsbygoogle = window.adsbygoogle || []).push({});
+
+    const imageInput = document.getElementById('imageInput');
+    const compressBtn = document.getElementById('compressBtn');
+    const compressionLevelInput = document.getElementById('compressionLevel');
+    const canvas = document.getElementById('canvas');
+    const resultImage = document.getElementById('resultImage');
+    const downloadLink = document.getElementById('downloadLink');
+
+    compressBtn.onclick = () => {
+      const file = imageInput.files[0];
+      if (!file) {
+        alert('Please select an image first.');
+        return;
+      }
+
+      const quality = parseInt(compressionLevelInput.value) / 100;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+          // Resize image to max 1024px width/height while preserving aspect ratio
+          const maxSize = 1024;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height) {
+            if (width > maxSize) {
+              height *= maxSize / width;
+              width = maxSize;
+            }
+          } else {
+            if (height > maxSize) {
+              width *= maxSize / height;
+              height = maxSize;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+
+          // Compress image to jpeg by default
+          canvas.toBlob(function(blob) {
+            const url = URL.createObjectURL(blob);
+            resultImage.src = url;
+            downloadLink.href = url;
+            downloadLink.style.display = 'inline-block';
+          }, 'image/jpeg', quality);
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+  </script>
+</body>
+</html>
